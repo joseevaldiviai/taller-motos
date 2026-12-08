@@ -25,6 +25,8 @@ const SERVICIOS = [
   { value:'CAMBIO_PASTILLAS', label:'Cambio de pastillas/zapatas' },
   { value:'PURGA_FRENOS', label:'Purga de frenos' },
   { value:'REPARACION_SUSPENSION', label:'Reparación de suspensión' },
+  { value:'REPARACION_TELESCOPIO_IZQUIERDO', label:'Reparación de telescopio izquierdo' },
+  { value:'REPARACION_TELESCOPIO_DERECHO', label:'Reparación de telescopio derecho' },
   { value:'REPARACION_ELECTRICA', label:'Reparación eléctrica' },
   { value:'CAMBIO_BATERIA', label:'Cambio de batería' },
   { value:'ESCANEO_COMPUTARIZADO', label:'Escaneo computarizado' },
@@ -102,7 +104,7 @@ function TipoServicioSelect({ value, onChange }) {
 function ModalServicio({ token, cardId, servicio, onClose, onSaved }) {
   const isEdit = !!servicio
   const [form, setForm] = useState({
-    nombre:      servicio?.nombre || '',
+    nombre:      servicio?.nombre || SERVICIOS[0].label,
     descripcion: servicio?.descripcion || '',
     precio:      servicio?.precio || '',
   })
@@ -130,6 +132,16 @@ function ModalServicio({ token, cardId, servicio, onClose, onSaved }) {
             <button onClick={onClose} style={{background:'none',border:'none',color:'var(--text-muted)',cursor:'pointer'}}><X size={18}/></button>
           </div>
           <form onSubmit={handleSave}>
+            <label style={s.label}>Seleccionar del catálogo *</label>
+            <select style={s.select} value={SERVICIOS.find(s=>s.label===form.nombre)?.value || ''} onChange={e=>{
+              const val = e.target.value
+              const sv = SERVICIOS.find(s=>s.value===val)
+              if (sv) setForm(f=>({...f, nombre: sv.label}))
+            }}>
+              <option value="">-- Seleccionar servicio --</option>
+              {SERVICIOS.map(sv=><option key={sv.value} value={sv.value}>{sv.label}</option>)}
+            </select>
+
             <label style={s.label}>Nombre del servicio *</label>
             <input style={s.input} value={form.nombre}
                    onChange={e=>setForm(f=>({...f,nombre:e.target.value}))}

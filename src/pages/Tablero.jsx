@@ -24,6 +24,8 @@ const SERVICIOS = [
   { value:'CAMBIO_PASTILLAS', label:'Cambio de pastillas/zapatas' },
   { value:'PURGA_FRENOS', label:'Purga de frenos' },
   { value:'REPARACION_SUSPENSION', label:'Reparación de suspensión' },
+  { value:'REPARACION_TELESCOPIO_IZQUIERDO', label:'Reparación de telescopio izquierdo' },
+  { value:'REPARACION_TELESCOPIO_DERECHO', label:'Reparación de telescopio derecho' },
   { value:'REPARACION_ELECTRICA', label:'Reparación eléctrica' },
   { value:'CAMBIO_BATERIA', label:'Cambio de batería' },
   { value:'ESCANEO_COMPUTARIZADO', label:'Escaneo computarizado' },
@@ -155,6 +157,7 @@ export default function Tablero() {
     tipo_servicio:['CAMBIO_ACEITE'], notas:'',
   })
   const [otrosServicios, setOtrosServicios] = useState([])
+  const [preciosServicios, setPreciosServicios] = useState({})
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -211,13 +214,14 @@ export default function Tablero() {
     e.preventDefault()
     if (!form.cliente_nombre.trim()) { toast.error('El nombre del cliente es requerido'); return }
     setSaving(true)
-    const res = await api.crearCard({ token, data: { ...form, otros_servicios: otrosServicios } })
+    const res = await api.crearCard({ token, data: { ...form, precios_servicios: preciosServicios, otros_servicios: otrosServicios } })
     setSaving(false)
     if (!res?.ok) { toast.error(res?.error||'Error'); return }
-    toast.success('Orden creada — agrega los servicios desde la card')
+    toast.success('Orden creada exitosamente')
     setShowModal(false)
     setForm({ cliente_nombre:'', cliente_telefono:'', moto_marca:'', moto_modelo:'', moto_color:'', tipo_vehiculo:'MOTO', fecha:new Date().toISOString().slice(0,10), tipo_servicio:['CAMBIO_ACEITE'], notas:'' })
     setOtrosServicios([])
+    setPreciosServicios({})
     load()
   }
 
@@ -394,6 +398,32 @@ export default function Tablero() {
                   )
                 })}
               </div>
+
+              {form.tipo_servicio.length > 0 && (
+                <div style={{marginTop:10,marginBottom:12,background:'var(--bg)',border:'1px solid var(--border)',borderRadius:8,padding:10}}>
+                  <label style={{...s.label,marginBottom:6}}>Asignar precios a servicios seleccionados:</label>
+                  {form.tipo_servicio.map(val => {
+                    const sv = SERVICIOS.find(s => s.value === val)
+                    return (
+                      <div key={val} style={{display:'grid',gridTemplateColumns:'1fr 120px',gap:8,alignItems:'center',marginBottom:6}}>
+                        <span style={{fontSize:12,fontWeight:600,color:'var(--text)'}}>{sv?.label || val}</span>
+                        <input
+                          style={{...s.input,margin:0,textAlign:'right',fontSize:12,padding:'6px 10px'}}
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          placeholder="Precio Bs."
+                          value={preciosServicios[val] !== undefined ? preciosServicios[val] : ''}
+                          onChange={e => {
+                            const p = e.target.value
+                            setPreciosServicios(prev => ({ ...prev, [val]: p }))
+                          }}
+                        />
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
 
               <div style={{marginTop:12,marginBottom:12,borderTop:'1px solid var(--border)',paddingTop:12}}>
                 <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}}>

@@ -14,6 +14,8 @@ const SERVICIOS_LABEL = {
   CAMBIO_PASTILLAS:          'Pastillas/Zapatas',
   PURGA_FRENOS:              'Purga Frenos',
   REPARACION_SUSPENSION:     'Rep. Suspensión',
+  REPARACION_TELESCOPIO_IZQUIERDO: 'Rep. Telescopio Izq.',
+  REPARACION_TELESCOPIO_DERECHO:   'Rep. Telescopio Der.',
   REPARACION_ELECTRICA:      'Rep. Eléctrica',
   CAMBIO_BATERIA:            'Cambio Batería',
   ESCANEO_COMPUTARIZADO:     'Escaneo',

@@ -327,6 +327,8 @@ export default {
         CAMBIO_PASTILLAS: 'Cambio de pastillas/zapatas',
         PURGA_FRENOS: 'Purga de frenos',
         REPARACION_SUSPENSION: 'Reparación de suspensión',
+        REPARACION_TELESCOPIO_IZQUIERDO: 'Reparación de telescopio izquierdo',
+        REPARACION_TELESCOPIO_DERECHO: 'Reparación de telescopio derecho',
         REPARACION_ELECTRICA: 'Reparación eléctrica',
         CAMBIO_BATERIA: 'Cambio de batería',
         ESCANEO_COMPUTARIZADO: 'Escaneo computarizado',
@@ -338,11 +340,12 @@ export default {
         RESTAURACION: 'Restauración',
       }
 
+      const precios = d.precios_servicios || {}
       const initialServicios = tipo_servicio2.map(t => ({
         card_id: data.id,
         nombre: servicioLabels[t] || t,
         descripcion: 'Servicio solicitado',
-        precio: 0,
+        precio: precios[t] !== undefined && precios[t] !== '' ? (parseFloat(precios[t]) || 0) : 0,
       }))
 
       if (Array.isArray(d.otros_servicios) && d.otros_servicios.length > 0) {
@@ -358,6 +361,16 @@ export default {
 
       if (initialServicios.length > 0) {
         await supabase.from('servicios_realizados').insert(initialServicios)
+      }
+
+      if (tipo_servicio2.includes('CAMBIO_ACEITE')) {
+        await supabase.from('reemplazos').insert({
+          card_id: data.id,
+          nombre: 'Aceite de motor',
+          cantidad: 1,
+          precio: 0,
+          costo: 0,
+        })
       }
 
       await supabase.from('trabajos_realizados').insert({
